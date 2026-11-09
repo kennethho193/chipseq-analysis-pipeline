@@ -1,0 +1,10 @@
+work/
+results/
+samples/
+refs/
+.vscode/
+.nextflow*
+*.gz
+*.img
+*.bam
+*.bw
