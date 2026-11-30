@@ -7,6 +7,8 @@ include { SAMTOOLS_IDX }      from './modules/samtools_idx'
 include { SAMTOOLS_FLAGSTAT } from './modules/samtools_flagstat'
 include { MULTIQC } from './modules/multiqc'
 include { BAMCOVERAGE } from './modules/deeptools_bamcoverage'
+include { MULTIBWSUMMARY }  from './modules/deeptools_multibwsummary'
+include { PLOTCORRELATION } from './modules/deeptools_plotcorrelation'
 
 workflow {
 
@@ -30,4 +32,7 @@ workflow {
 
     multiqc_ch = MULTIQC(qc_ch)
     bw_ch = BAMCOVERAGE(indexed_ch)
+    bw_files_ch = bw_ch.map { r -> r.bw }.collect()
+    npz_ch  = MULTIBWSUMMARY(bw_files_ch)
+    corr_ch = PLOTCORRELATION(npz_ch, params.corrtype)
 }
