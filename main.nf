@@ -2,6 +2,9 @@ include { FASTQC } from './modules/fastqc'
 include { TRIM } from './modules/trimmomatic'
 include { BOWTIE2_BUILD } from './modules/bowtie2_build'
 include { BOWTIE2_ALIGN } from './modules/bowtie2_align'
+include { SAMTOOLS_SORT }     from './modules/samtools_sort'
+include { SAMTOOLS_IDX }      from './modules/samtools_idx'
+include { SAMTOOLS_FLAGSTAT } from './modules/samtools_flagstat'
 
 workflow {
 
@@ -14,4 +17,7 @@ workflow {
     trim_ch = TRIM(samples_ch, file(params.adapter_fa))
     index_ch = BOWTIE2_BUILD(file(params.genome))
     bam_ch = BOWTIE2_ALIGN(trim_ch, index_ch)
+    sorted_ch   = SAMTOOLS_SORT(bam_ch)
+    indexed_ch  = SAMTOOLS_IDX(sorted_ch)
+    flagstat_ch = SAMTOOLS_FLAGSTAT(sorted_ch)
 }
