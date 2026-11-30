@@ -2,32 +2,34 @@
 
 nextflow.enable.types = true
 
+record FastqRec {
+    name: String
+    fastq: Path
+}
+
 process FASTQC {
     label 'process_single'
     container 'ghcr.io/bu-cds-bf528/fastqc:latest'
 
     input:
-    record(
-        name: String,
-        fastq: Path
-    )
+    reads: FastqRec
 
     output:
     record(
-        name: name,
-        zip: file("${name}_fastqc.zip"),
-        html: file("${name}_fastqc.html")
+        name: reads.name,
+        zip: file("${reads.name}_fastqc.zip"),
+        html: file("${reads.name}_fastqc.html")
     )
 
     script:
     """
-    ln -s ${fastq} ${name}.fq.gz
-    fastqc -t ${task.cpus} ${name}.fq.gz
+    ln -s ${reads.fastq} ${reads.name}.fq.gz
+    fastqc ${reads.name}.fq.gz
     """
 
     stub:
     """
-    touch ${name}_fastqc.zip
-    touch ${name}_fastqc.html
+    touch ${reads.name}_fastqc.zip
+    touch ${reads.name}_fastqc.html
     """
 }
