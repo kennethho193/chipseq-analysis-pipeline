@@ -5,6 +5,7 @@ include { BOWTIE2_ALIGN } from './modules/bowtie2_align'
 include { SAMTOOLS_SORT }     from './modules/samtools_sort'
 include { SAMTOOLS_IDX }      from './modules/samtools_idx'
 include { SAMTOOLS_FLAGSTAT } from './modules/samtools_flagstat'
+include { MULTIQC } from './modules/multiqc'
 
 workflow {
 
@@ -20,4 +21,11 @@ workflow {
     sorted_ch   = SAMTOOLS_SORT(bam_ch)
     indexed_ch  = SAMTOOLS_IDX(sorted_ch)
     flagstat_ch = SAMTOOLS_FLAGSTAT(sorted_ch)
+
+    qc_ch = fastqc_ch.map { r -> r.zip }
+        .mix(trim_ch.map { r -> r.log })
+        .mix(flagstat_ch.map { r -> r.flagstat })
+        .collect()
+
+    multiqc_ch = MULTIQC(qc_ch)
 }
