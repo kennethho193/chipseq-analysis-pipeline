@@ -6,6 +6,7 @@ include { SAMTOOLS_SORT }     from './modules/samtools_sort'
 include { SAMTOOLS_IDX }      from './modules/samtools_idx'
 include { SAMTOOLS_FLAGSTAT } from './modules/samtools_flagstat'
 include { MULTIQC } from './modules/multiqc'
+include { BAMCOVERAGE } from './modules/deeptools_bamcoverage'
 
 workflow {
 
@@ -28,4 +29,5 @@ workflow {
         .collect()
 
     multiqc_ch = MULTIQC(qc_ch)
+    bw_ch = BAMCOVERAGE(indexed_ch)
 }

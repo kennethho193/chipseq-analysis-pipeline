@@ -24,7 +24,7 @@ process FASTQC {
     script:
     """
     ln -s ${reads.fastq} ${reads.name}.fq.gz
-    fastqc -t $task.cpus $reads.fastq${reads.name}.fq.gz
+    fastqc -t ${task.cpus} ${reads.name}.fq.gz
     """
 
     stub:
