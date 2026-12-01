@@ -11,6 +11,7 @@ include { MULTIBWSUMMARY }  from './modules/deeptools_multibwsummary'
 include { PLOTCORRELATION } from './modules/deeptools_plotcorrelation'
 include { PLOTFINGERPRINT } from './modules/deeptools_plotfingerprint'
 include { TAGDIR } from './modules/homer_maketagdir'
+include { FINDPEAKS } from './modules/homer_findpeaks'
 
 workflow {
 
@@ -39,4 +40,16 @@ workflow {
     corr_ch = PLOTCORRELATION(npz_ch, params.corrtype)
     fingerprint_ch = PLOTFINGERPRINT(indexed_ch)
     tagdir_ch = TAGDIR(sorted_ch)
+
+    ip_ch = tagdir_ch
+        .filter { r -> r.name.startsWith('IP') }
+        .map { r -> record(rep: r.name.tokenize('_')[1], ip: r.tagdir) }
+
+    control_ch = tagdir_ch
+        .filter { r -> r.name.startsWith('INPUT') }
+        .map { r -> record(rep: r.name.tokenize('_')[1], control: r.tagdir) }
+
+    pairs_ch = ip_ch.join(control_ch, by: 'rep')
+
+    peaks_ch = FINDPEAKS(pairs_ch)
 }
