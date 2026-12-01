@@ -17,6 +17,8 @@ include { BEDTOOLS_INTERSECT } from './modules/bedtools_intersect'
 include { BEDTOOLS_REMOVE } from './modules/bedtools_remove'
 include { ANNOTATE } from './modules/homer_annotatepeaks'
 include { FIND_MOTIFS_GENOME } from './modules/homer_findmotifsgenome'
+include { COMPUTEMATRIX } from './modules/deeptools_computematrix'
+include { PLOTPROFILE }   from './modules/deeptools_plotprofile'
 
 workflow {
 
@@ -67,4 +69,8 @@ workflow {
     filtered_ch = BEDTOOLS_REMOVE(repr_ch, file(params.blacklist))
     annot_ch = ANNOTATE(filtered_ch, file(params.genome), file(params.gtf))
     motifs_ch = FIND_MOTIFS_GENOME(filtered_ch, file(params.genome))
+    ip_bw_ch = bw_ch.filter { r -> r.name.startsWith('IP') }
+
+    matrix_ch  = COMPUTEMATRIX(ip_bw_ch, file(params.ucsc_genes), params.window)
+    profile_ch = PLOTPROFILE(matrix_ch)
 }
