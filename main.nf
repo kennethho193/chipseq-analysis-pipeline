@@ -10,6 +10,7 @@ include { BAMCOVERAGE } from './modules/deeptools_bamcoverage'
 include { MULTIBWSUMMARY }  from './modules/deeptools_multibwsummary'
 include { PLOTCORRELATION } from './modules/deeptools_plotcorrelation'
 include { PLOTFINGERPRINT } from './modules/deeptools_plotfingerprint'
+include { TAGDIR } from './modules/homer_maketagdir'
 
 workflow {
 
@@ -37,4 +38,5 @@ workflow {
     npz_ch  = MULTIBWSUMMARY(bw_files_ch)
     corr_ch = PLOTCORRELATION(npz_ch, params.corrtype)
     fingerprint_ch = PLOTFINGERPRINT(indexed_ch)
+    tagdir_ch = TAGDIR(sorted_ch)
 }
