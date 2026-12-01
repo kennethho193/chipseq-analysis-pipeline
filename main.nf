@@ -14,6 +14,7 @@ include { TAGDIR } from './modules/homer_maketagdir'
 include { FINDPEAKS } from './modules/homer_findpeaks'
 include { POS2BED } from './modules/homer_pos2bed'
 include { BEDTOOLS_INTERSECT } from './modules/bedtools_intersect'
+include { BEDTOOLS_REMOVE } from './modules/bedtools_remove'
 
 workflow {
 
@@ -61,4 +62,5 @@ workflow {
     rep2_bed_ch = bed_ch.filter { r -> r.rep == 'rep2' }.map { r -> r.bed }
 
     repr_ch = BEDTOOLS_INTERSECT(rep1_bed_ch, rep2_bed_ch)
+    filtered_ch = BEDTOOLS_REMOVE(repr_ch, file(params.blacklist))
 }
