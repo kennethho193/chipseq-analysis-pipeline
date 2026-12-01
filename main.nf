@@ -21,16 +21,16 @@ include { COMPUTEMATRIX } from './modules/deeptools_computematrix'
 include { PLOTPROFILE }   from './modules/deeptools_plotprofile'
 
 workflow {
-
+    main:
     samples_ch = channel.fromPath(params.subsampled_samplesheet)
         .flatMap { csv -> csv.splitCsv(header: true) }
         .map { row -> record(name: row.name, fastq: file(row.path)) }
 
-    fastqc_ch = FASTQC(samples_ch)
-    fastqc_ch.view()
-    trim_ch = TRIM(samples_ch, file(params.adapter_fa))
-    index_ch = BOWTIE2_BUILD(file(params.genome))
-    bam_ch = BOWTIE2_ALIGN(trim_ch, index_ch)
+    //QC, trimming, alignment
+    fastqc_ch   = FASTQC(samples_ch)
+    trim_ch     = TRIM(samples_ch, file(params.adapter_fa))
+    index_ch    = BOWTIE2_BUILD(file(params.genome))
+    bam_ch      = BOWTIE2_ALIGN(trim_ch, index_ch)
     sorted_ch   = SAMTOOLS_SORT(bam_ch)
     indexed_ch  = SAMTOOLS_IDX(sorted_ch)
     flagstat_ch = SAMTOOLS_FLAGSTAT(sorted_ch)
@@ -39,38 +39,61 @@ workflow {
         .mix(trim_ch.map { r -> r.log })
         .mix(flagstat_ch.map { r -> r.flagstat })
         .collect()
-
     multiqc_ch = MULTIQC(qc_ch)
-    bw_ch = BAMCOVERAGE(indexed_ch)
-    bw_files_ch = bw_ch.map { r -> r.bw }.collect()
-    npz_ch  = MULTIBWSUMMARY(bw_files_ch)
-    corr_ch = PLOTCORRELATION(npz_ch, params.corrtype)
+
+    //Coverage and sample QC
+    bw_ch          = BAMCOVERAGE(indexed_ch)
+    npz_ch         = MULTIBWSUMMARY(bw_ch.map { r -> r.bw }.collect())
+    corr_ch        = PLOTCORRELATION(npz_ch, params.corrtype)
     fingerprint_ch = PLOTFINGERPRINT(indexed_ch)
+
+    //Peak calling
     tagdir_ch = TAGDIR(sorted_ch)
 
     ip_ch = tagdir_ch
         .filter { r -> r.name.startsWith('IP') }
         .map { r -> record(rep: r.name.tokenize('_')[1], ip: r.tagdir) }
-
     control_ch = tagdir_ch
         .filter { r -> r.name.startsWith('INPUT') }
         .map { r -> record(rep: r.name.tokenize('_')[1], control: r.tagdir) }
 
-    pairs_ch = ip_ch.join(control_ch, by: 'rep')
-
-    peaks_ch = FINDPEAKS(pairs_ch)
-
-    bed_ch = POS2BED(peaks_ch)
+    peaks_ch = FINDPEAKS(ip_ch.join(control_ch, by: 'rep'))
+    bed_ch   = POS2BED(peaks_ch)
 
     rep1_bed_ch = bed_ch.filter { r -> r.rep == 'rep1' }.map { r -> r.bed }
     rep2_bed_ch = bed_ch.filter { r -> r.rep == 'rep2' }.map { r -> r.bed }
-
-    repr_ch = BEDTOOLS_INTERSECT(rep1_bed_ch, rep2_bed_ch)
+    repr_ch     = BEDTOOLS_INTERSECT(rep1_bed_ch, rep2_bed_ch)
     filtered_ch = BEDTOOLS_REMOVE(repr_ch, file(params.blacklist))
-    annot_ch = ANNOTATE(filtered_ch, file(params.genome), file(params.gtf))
-    motifs_ch = FIND_MOTIFS_GENOME(filtered_ch, file(params.genome))
-    ip_bw_ch = bw_ch.filter { r -> r.name.startsWith('IP') }
 
+    //Annotation and motifs
+    annot_ch  = ANNOTATE(filtered_ch, file(params.genome), file(params.gtf))
+    motifs_ch = FIND_MOTIFS_GENOME(filtered_ch, file(params.genome))
+
+    //Signal profile (IP only)
+    ip_bw_ch   = bw_ch.filter { r -> r.name.startsWith('IP') }
     matrix_ch  = COMPUTEMATRIX(ip_bw_ch, file(params.ucsc_genes), params.window)
     profile_ch = PLOTPROFILE(matrix_ch)
+
+    publish:
+    multiqc      = multiqc_ch
+    correlation  = corr_ch
+    fingerprints = fingerprint_ch
+    bigwigs      = bw_ch
+    rep_peaks    = peaks_ch
+    filtered     = filtered_ch
+    annotated    = annot_ch
+    motifs       = motifs_ch
+    profiles     = profile_ch
+}
+
+output {
+    multiqc      { path 'multiqc' }
+    correlation  { path 'deeptools' }
+    fingerprints { path 'deeptools' }
+    bigwigs      { path 'bigwigs' }
+    rep_peaks    { path 'peaks' }
+    filtered     { path 'peaks' }
+    annotated    { path 'homer' }
+    motifs       { path 'homer' }
+    profiles     { path 'deeptools' }
 }
