@@ -9,6 +9,7 @@ include { MULTIQC } from './modules/multiqc'
 include { BAMCOVERAGE } from './modules/deeptools_bamcoverage'
 include { MULTIBWSUMMARY }  from './modules/deeptools_multibwsummary'
 include { PLOTCORRELATION } from './modules/deeptools_plotcorrelation'
+include { PLOTFINGERPRINT } from './modules/deeptools_plotfingerprint'
 
 workflow {
 
@@ -35,4 +36,5 @@ workflow {
     bw_files_ch = bw_ch.map { r -> r.bw }.collect()
     npz_ch  = MULTIBWSUMMARY(bw_files_ch)
     corr_ch = PLOTCORRELATION(npz_ch, params.corrtype)
+    fingerprint_ch = PLOTFINGERPRINT(indexed_ch)
 }
