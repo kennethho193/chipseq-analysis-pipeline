@@ -12,6 +12,7 @@ include { PLOTCORRELATION } from './modules/deeptools_plotcorrelation'
 include { PLOTFINGERPRINT } from './modules/deeptools_plotfingerprint'
 include { TAGDIR } from './modules/homer_maketagdir'
 include { FINDPEAKS } from './modules/homer_findpeaks'
+include { POS2BED } from './modules/homer_pos2bed'
 
 workflow {
 
@@ -52,4 +53,6 @@ workflow {
     pairs_ch = ip_ch.join(control_ch, by: 'rep')
 
     peaks_ch = FINDPEAKS(pairs_ch)
+
+    bed_ch = POS2BED(peaks_ch)
 }
