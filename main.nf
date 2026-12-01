@@ -15,6 +15,8 @@ include { FINDPEAKS } from './modules/homer_findpeaks'
 include { POS2BED } from './modules/homer_pos2bed'
 include { BEDTOOLS_INTERSECT } from './modules/bedtools_intersect'
 include { BEDTOOLS_REMOVE } from './modules/bedtools_remove'
+include { ANNOTATE } from './modules/homer_annotatepeaks'
+include { FIND_MOTIFS_GENOME } from './modules/homer_findmotifsgenome'
 
 workflow {
 
@@ -63,4 +65,6 @@ workflow {
 
     repr_ch = BEDTOOLS_INTERSECT(rep1_bed_ch, rep2_bed_ch)
     filtered_ch = BEDTOOLS_REMOVE(repr_ch, file(params.blacklist))
+    annot_ch = ANNOTATE(filtered_ch, file(params.genome), file(params.gtf))
+    motifs_ch = FIND_MOTIFS_GENOME(filtered_ch, file(params.genome))
 }
