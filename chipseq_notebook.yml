@@ -1,0 +1,10 @@
+name: chipseq_notebook
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - ipykernel
+  - pandas
+  - matplotlib
+  - seaborn
