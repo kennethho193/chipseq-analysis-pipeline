@@ -22,7 +22,7 @@ include { PLOTPROFILE }   from './modules/deeptools_plotprofile'
 
 workflow {
     main:
-    samples_ch = channel.fromPath(params.subsampled_samplesheet)
+    samples_ch = channel.fromPath(params.samplesheet)
         .flatMap { csv -> csv.splitCsv(header: true) }
         .map { row -> record(name: row.name, fastq: file(row.path)) }
 
@@ -84,6 +84,7 @@ workflow {
     annotated    = annot_ch
     motifs       = motifs_ch
     profiles     = profile_ch
+    repr         = repr_ch
 }
 
 output {
@@ -96,4 +97,5 @@ output {
     annotated    { path 'homer' }
     motifs       { path 'homer' }
     profiles     { path 'deeptools' }
+    repr         { path 'peaks' }
 }
