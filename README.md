@@ -35,7 +35,10 @@ Every process runs in its own container (Docker images executed with Singularity
 
 
 ![Sample correlation](figures/correlation_plot.png)
-![Signal coverage around genes](figures/IP_rep1_signal_coverage.png)
+<p>
+  <img src="figures/IP_rep1_signal_coverage.png" width="49%">
+  <img src="figures/IP_rep2_signal_coverage.png" width="49%">
+</p>
 
 ## Repository layout
 
