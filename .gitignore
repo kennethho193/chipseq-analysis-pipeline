@@ -8,3 +8,5 @@ refs/
 *.img
 *.bam
 *.bw
+*.bai
+report-*.html
