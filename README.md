@@ -34,11 +34,18 @@ Every process runs in its own container (Docker images executed with Singularity
 **Comparison with the paper.** This pipeline called more peaks than the authors, mostly from replicate 1. The report attributes this mainly to keeping duplicate reads in a highly duplicated sample, and outlines how deduplication and stricter reproducibility criteria would test that.
 
 
+### Figures
+
 ![Sample correlation](figures/correlation_plot.png)
+
+*Figure 1. Spearman correlation of read coverage in 10 kb bins across all four samples. The inputs cluster tightly (ρ = 0.86), while the IP replicates correlate only moderately (ρ = 0.63), reflecting weaker enrichment in IP_rep2 and high duplication in IP_rep1.*
+
 <p>
   <img src="figures/IP_rep1_signal_coverage.png" width="49%">
   <img src="figures/IP_rep2_signal_coverage.png" width="49%">
 </p>
+
+*Figure 2. Average IP signal across all hg38 genes, scaled from transcription start site (TSS) to end site (TES) with 2 kb flanks, for replicate 1 (left) and replicate 2 (right). Both replicates show a sharp peak at the TSS, about four-fold above background, indicating reproducible promoter binding.*
 
 ## Repository layout
 
