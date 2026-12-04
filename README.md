@@ -2,7 +2,7 @@
 
 A Nextflow pipeline for transcription factor ChIP-seq, from raw single-end reads to reproducible peaks, motifs, and annotated target genes. The pipeline was run blind on an unnamed factor in a human cell line, and the results were then compared with the published study the data came from: a RUNX1 ChIP-seq experiment in MCF-7 breast cancer cells.
 
-Built for BF528 (Applications in Translational Bioinformatics) at Boston University and run on the BU Shared Computing Cluster.
+Built for BF528 (Genomic Analysis) at Boston University and run on the BU Shared Computing Cluster.
 
 ## Pipeline
 
